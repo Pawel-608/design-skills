@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nucleon — Compact Nuclear Power for Data Centers</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Urbanist:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-primary: #0a0a0a;
+      --bg-surface: #141414;
+      --bg-surface-hover: #1a1a1a;
+      --bg-elevated: #202020;
+      --border-subtle: #1e1e1e;
+      --border-default: #2a2a2a;
+      --text-primary: #e8e8e8;
+      --text-secondary: #888888;
+      --text-muted: #555555;
+      --accent-blue: #4d65ff;
+      --accent-blue-hover: #5d75ff;
+      --status-success: #22c55e;
+      --status-success-bg: #22c55e1a;
+      --font-mono: 'IBM Plex Mono', monospace;
+      --font-sans: 'Urbanist', 'Inter', -apple-system, sans-serif;
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2rem;
+      --space-2xl: 3rem;
+      --space-3xl: 4rem;
+      --space-4xl: 6rem;
+      --space-5xl: 10rem;
+    }
+
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* ---- REVEAL ANIMATIONS ---- */
+    .reveal {
+      opacity: 0;
+      transform: translateY(32px);
+      transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1),
+                  transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .reveal-delay-1 { transition-delay: 0.1s; }
+    .reveal-delay-2 { transition-delay: 0.2s; }
+    .reveal-delay-3 { transition-delay: 0.3s; }
+    .reveal-delay-4 { transition-delay: 0.4s; }
+
+    /* ---- NAV ---- */
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--space-lg) var(--space-xl);
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      background: rgba(10, 10, 10, 0.7);
+      backdrop-filter: blur(20px);
+      z-index: 100;
+    }
+
+    .nav-logo {
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: var(--text-primary);
+      text-decoration: none;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: var(--space-2xl);
+      list-style: none;
+      align-items: center;
+    }
+
+    .nav-links a {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-decoration: none;
+      transition: color 0.2s ease;
+      letter-spacing: 0.03em;
+    }
+
+    .nav-links a:hover {
+      color: var(--text-primary);
+    }
+
+    .nav-links .nav-cta {
+      color: var(--text-primary);
+      border: 1px solid var(--border-default);
+      padding: 6px 16px;
+      border-radius: 4px;
+      transition: all 0.2s ease;
+    }
+
+    .nav-links .nav-cta:hover {
+      border-color: var(--text-secondary);
+    }
+
+    /* ---- CONTAINER ---- */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 var(--space-xl);
+    }
+
+    .container--narrow {
+      max-width: 900px;
+    }
+
+    /* ---- HERO ---- */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: var(--space-5xl) 0 var(--space-4xl);
+      position: relative;
+    }
+
+    .hero-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: var(--space-2xl);
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+    }
+
+    .hero-eyebrow::before {
+      content: '';
+      width: 32px;
+      height: 1px;
+      background: var(--border-default);
+    }
+
+    .hero h1 {
+      font-size: clamp(3rem, 7.5vw, 5.5rem);
+      font-weight: 800;
+      line-height: 1.02;
+      letter-spacing: -0.04em;
+      margin-bottom: var(--space-2xl);
+      max-width: 14ch;
+    }
+
+    .hero h1 .thin {
+      font-weight: 300;
+      color: var(--text-secondary);
+    }
+
+    .hero-body {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-3xl);
+      align-items: end;
+      margin-bottom: var(--space-3xl);
+    }
+
+    .hero-desc {
+      font-size: 1rem;
+      color: var(--text-secondary);
+      line-height: 1.8;
+      max-width: 42ch;
+    }
+
+    .hero-meta {
+      display: flex;
+      gap: var(--space-3xl);
+      justify-content: flex-end;
+    }
+
+    .hero-metric {
+      text-align: right;
+    }
+
+    .hero-metric-value {
+      font-family: var(--font-mono);
+      font-size: 2rem;
+      font-weight: 600;
+      display: block;
+      letter-spacing: -0.02em;
+    }
+
+    .hero-metric-label {
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-top: var(--space-xs);
+      display: block;
+    }
+
+    .hero-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      color: var(--text-primary);
+      text-decoration: none;
+      border-bottom: 1px solid var(--border-default);
+      padding-bottom: var(--space-xs);
+      transition: border-color 0.2s ease;
+    }
+
+    .hero-cta:hover {
+      border-color: var(--text-primary);
+    }
+
+    .hero-cta .arrow {
+      transition: transform 0.2s ease;
+      font-size: 1rem;
+    }
+
+    .hero-cta:hover .arrow {
+      transform: translateX(4px);
+    }
+
+    /* ---- DIVIDER ---- */
+    .divider {
+      border: none;
+      border-top: 1px solid var(--border-subtle);
+      margin: 0;
+    }
+
+    /* ---- STATS ROW ---- */
+    .stats {
+      padding: var(--space-4xl) 0;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1px;
+      background: var(--border-subtle);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .stat-cell {
+      background: var(--bg-surface);
+      padding: var(--space-xl) var(--space-lg);
+      transition: background 0.2s ease;
+    }
+
+    .stat-cell:hover {
+      background: var(--bg-surface-hover);
+    }
+
+    .stat-value {
+      font-family: var(--font-mono);
+      font-size: 1.75rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      display: block;
+      letter-spacing: -0.02em;
+      margin-bottom: var(--space-xs);
+    }
+
+    .stat-label {
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      display: block;
+    }
+
+    .stat-sub {
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      color: var(--text-muted);
+      display: block;
+      margin-top: var(--space-xs);
+    }
+
+    /* ---- SECTION ---- */
+    .section {
+      padding: var(--space-5xl) 0;
+    }
+
+    .section-header {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-3xl);
+      margin-bottom: var(--space-4xl);
+      align-items: end;
+    }
+
+    .section-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: var(--space-lg);
+    }
+
+    .section-title {
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+    }
+
+    .section-desc {
+      font-size: 0.9375rem;
+      color: var(--text-secondary);
+      line-height: 1.8;
+      max-width: 48ch;
+      align-self: end;
+    }
+
+    /* ---- TECHNOLOGY ---- */
+    .tech-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1px;
+      background: var(--border-subtle);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .tech-card {
+      background: var(--bg-surface);
+      padding: var(--space-2xl);
+      transition: background 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      min-height: 320px;
+    }
+
+    .tech-card:hover {
+      background: var(--bg-surface-hover);
+    }
+
+    .tech-index {
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      color: var(--text-muted);
+      letter-spacing: 0.06em;
+      margin-bottom: auto;
+    }
+
+    .tech-card h3 {
+      font-size: 1.25rem;
+      font-weight: 600;
+      margin-bottom: var(--space-md);
+      letter-spacing: -0.01em;
+    }
+
+    .tech-card p {
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      line-height: 1.75;
+    }
+
+    /* ---- SPECS ---- */
+    .specs-layout {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: var(--space-4xl);
+      align-items: start;
+    }
+
+    .specs-left {
+      position: sticky;
+      top: 120px;
+    }
+
+    .specs-left .section-eyebrow {
+      margin-bottom: var(--space-lg);
+    }
+
+    .specs-left .section-title {
+      margin-bottom: var(--space-xl);
+    }
+
+    .specs-left p {
+      font-size: 0.9375rem;
+      color: var(--text-secondary);
+      line-height: 1.8;
+      margin-bottom: var(--space-lg);
+    }
+
+    .specs-status {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: 4px 12px;
+      border-radius: 9999px;
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      font-weight: 500;
+      color: var(--status-success);
+      background: var(--status-success-bg);
+    }
+
+    .specs-status::before {
+      content: '';
+      width: 5px;
+      height: 5px;
+      background: var(--status-success);
+      border-radius: 50%;
+    }
+
+    .spec-rows {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .spec-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      padding: var(--space-lg) 0;
+      border-bottom: 1px solid var(--border-subtle);
+      transition: background 0.2s ease;
+    }
+
+    .spec-row:first-child {
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .spec-key {
+      font-family: var(--font-sans);
+      font-size: 0.875rem;
+      color: var(--text-muted);
+    }
+
+    .spec-val {
+      font-family: var(--font-mono);
+      font-size: 0.875rem;
+      color: var(--text-primary);
+      text-align: right;
+    }
+
+    /* ---- USE CASES ---- */
+    .cases-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .case-item {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: var(--space-2xl);
+      align-items: baseline;
+      padding: var(--space-xl) 0;
+      border-bottom: 1px solid var(--border-subtle);
+      transition: background 0.2s ease;
+      cursor: default;
+    }
+
+    .case-item:first-child {
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .case-item:hover {
+      background: var(--bg-surface);
+      margin: 0 calc(-1 * var(--space-lg));
+      padding-left: var(--space-lg);
+      padding-right: var(--space-lg);
+      border-radius: 8px;
+      border-color: transparent;
+    }
+
+    .case-item:hover + .case-item {
+      border-top-color: transparent;
+    }
+
+    .case-index {
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      color: var(--text-muted);
+      letter-spacing: 0.06em;
+      min-width: 3ch;
+    }
+
+    .case-content h3 {
+      font-size: 1.25rem;
+      font-weight: 600;
+      margin-bottom: var(--space-sm);
+      letter-spacing: -0.01em;
+    }
+
+    .case-content p {
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      line-height: 1.75;
+      max-width: 60ch;
+    }
+
+    .case-tag {
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      white-space: nowrap;
+    }
+
+    /* ---- CTA ---- */
+    .cta {
+      padding: var(--space-5xl) 0;
+      text-align: center;
+    }
+
+    .cta-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: var(--space-2xl);
+    }
+
+    .cta h2 {
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      margin-bottom: var(--space-lg);
+      max-width: 16ch;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .cta-desc {
+      font-size: 0.9375rem;
+      color: var(--text-secondary);
+      line-height: 1.8;
+      max-width: 42ch;
+      margin: 0 auto var(--space-2xl);
+    }
+
+    .cta-actions {
+      display: flex;
+      gap: var(--space-lg);
+      justify-content: center;
+      align-items: center;
+    }
+
+    .btn {
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      padding: 12px 24px;
+      border-radius: 6px;
+      border: 1px solid var(--border-default);
+      background: transparent;
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      letter-spacing: 0.02em;
+    }
+
+    .btn:hover {
+      background: var(--bg-elevated);
+      border-color: var(--text-secondary);
+    }
+
+    .btn--primary {
+      background: var(--accent-blue);
+      border-color: var(--accent-blue);
+      color: #ffffff;
+    }
+
+    .btn--primary:hover {
+      background: var(--accent-blue-hover);
+      border-color: var(--accent-blue-hover);
+    }
+
+    .cta-or {
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    /* ---- FOOTER ---- */
+    .footer {
+      padding: var(--space-2xl) 0;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .footer-left {
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      color: var(--text-muted);
+      letter-spacing: 0.03em;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: var(--space-xl);
+      list-style: none;
+    }
+
+    .footer-links a {
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      color: var(--text-muted);
+      text-decoration: none;
+      transition: color 0.2s ease;
+      letter-spacing: 0.03em;
+    }
+
+    .footer-links a:hover {
+      color: var(--text-secondary);
+    }
+
+    /* ---- RESPONSIVE ---- */
+    @media (max-width: 900px) {
+      .hero h1 {
+        font-size: clamp(2.25rem, 6vw, 3.5rem);
+      }
+      .hero-body {
+        grid-template-columns: 1fr;
+        gap: var(--space-2xl);
+      }
+      .hero-meta {
+        justify-content: flex-start;
+      }
+      .hero-metric {
+        text-align: left;
+      }
+      .section-header {
+        grid-template-columns: 1fr;
+        gap: var(--space-lg);
+      }
+      .tech-grid {
+        grid-template-columns: 1fr;
+      }
+      .tech-card {
+        min-height: auto;
+      }
+      .stats-row {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .specs-layout {
+        grid-template-columns: 1fr;
+      }
+      .specs-left {
+        position: static;
+      }
+      .case-item {
+        grid-template-columns: auto 1fr;
+      }
+      .case-tag {
+        display: none;
+      }
+      .nav-links {
+        display: none;
+      }
+      .section {
+        padding: var(--space-3xl) 0;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .stats-row {
+        grid-template-columns: 1fr;
+      }
+      .hero-meta {
+        flex-direction: column;
+        gap: var(--space-lg);
+      }
+      .cta-actions {
+        flex-direction: column;
+      }
+      .footer-inner {
+        flex-direction: column;
+        gap: var(--space-md);
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav class="nav">
+    <a href="#" class="nav-logo">Nucleon</a>
+    <ul class="nav-links">
+      <li><a href="#technology">Technology</a></li>
+      <li><a href="#specs">Specs</a></li>
+      <li><a href="#cases">Use Cases</a></li>
+      <li><a href="#contact" class="nav-cta">Contact</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="container">
+      <div class="hero-eyebrow reveal">NRC Pre-Application Phase</div>
+      <h1 class="reveal reveal-delay-1">Compact reactors for <span class="thin">hyperscale compute</span></h1>
+      <div class="hero-body">
+        <p class="hero-desc reveal reveal-delay-2">
+          50MW microreactors purpose-engineered for data center campuses. Carbon-free, grid-independent baseload power — deployed in under 24 months.
+        </p>
+        <div class="hero-meta reveal reveal-delay-3">
+          <div class="hero-metric">
+            <span class="hero-metric-value">20 MWe</span>
+            <span class="hero-metric-label">Electric Output</span>
+          </div>
+          <div class="hero-metric">
+            <span class="hero-metric-value">99.97%</span>
+            <span class="hero-metric-label">Availability</span>
+          </div>
+          <div class="hero-metric">
+            <span class="hero-metric-value">&lt;$45</span>
+            <span class="hero-metric-label">LCOE / MWh</span>
+          </div>
+        </div>
+      </div>
+      <a href="#contact" class="hero-cta reveal reveal-delay-4">
+        Request technical brief <span class="arrow">&rarr;</span>
+      </a>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- STATS -->
+  <section class="stats">
+    <div class="container">
+      <div class="stats-row reveal">
+        <div class="stat-cell">
+          <span class="stat-value">50 MW</span>
+          <span class="stat-label">Thermal Output</span>
+        </div>
+        <div class="stat-cell">
+          <span class="stat-value">&lt; 1 acre</span>
+          <span class="stat-label">Site Footprint</span>
+        </div>
+        <div class="stat-cell">
+          <span class="stat-value">10 yr</span>
+          <span class="stat-label">Fuel Cycle</span>
+          <span class="stat-sub">No on-site refueling</span>
+        </div>
+        <div class="stat-cell">
+          <span class="stat-value">40 yr</span>
+          <span class="stat-label">Design Life</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- TECHNOLOGY -->
+  <section class="section" id="technology">
+    <div class="container">
+      <div class="section-header">
+        <div class="reveal">
+          <div class="section-eyebrow">01 &mdash; Technology</div>
+          <h2 class="section-title">Engineered for the edge of the grid</h2>
+        </div>
+        <p class="section-desc reveal reveal-delay-1">
+          Three core innovations make Nucleon fundamentally different from legacy nuclear. No operator intervention. No pressurized systems. No on-site construction.
+        </p>
+      </div>
+      <div class="tech-grid">
+        <div class="tech-card reveal">
+          <span class="tech-index">01</span>
+          <h3>TRISO Fuel</h3>
+          <p>Tri-structural isotropic particles encapsulated in ceramic layers. Meltdown-proof by physics — withstands temperatures exceeding 1600°C without operator intervention.</p>
+        </div>
+        <div class="tech-card reveal reveal-delay-1">
+          <span class="tech-index">02</span>
+          <h3>Molten Salt Coolant</h3>
+          <p>Fluoride salt loop at atmospheric pressure. No pressurized water, no steam explosions. Passive decay heat removal requires zero human action.</p>
+        </div>
+        <div class="tech-card reveal reveal-delay-2">
+          <span class="tech-index">03</span>
+          <h3>Factory Modules</h3>
+          <p>Sealed, pre-fueled units ship in standard ISO containers. Site work is civil and electrical only — no nuclear construction on your campus.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- SPECS -->
+  <section class="section" id="specs">
+    <div class="container">
+      <div class="specs-layout">
+        <div class="specs-left reveal">
+          <div class="section-eyebrow">02 &mdash; Specifications</div>
+          <h2 class="section-title">NR-50 Technical Profile</h2>
+          <p>Designed for the sustained high-draw load profile of modern AI training and inference clusters. Firm, 24/7 baseload independent of weather or grid stability.</p>
+          <span class="specs-status">Design certification in progress</span>
+        </div>
+        <div class="spec-rows reveal reveal-delay-1">
+          <div class="spec-row">
+            <span class="spec-key">Reactor Type</span>
+            <span class="spec-val">High-Temp Molten Salt</span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-key">Thermal Output</span>
+            <span class="spec-val">50 MWth</span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-key">Electric Output</span>
+            <span class="spec-val">20 MWe</span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-key">Outlet Temperature</span>
+            <span class="spec-val">700°C</span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-key">Fuel Type</span>
+            <span class="spec-val">TRISO / HALEU</span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-key">Refueling Interval</span>
+            <span class="spec-val">10 years</span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-key">Emergency Zone</span>
+            <span class="spec-val">Site boundary</span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-key">Construction Time</span>
+            <span class="spec-val">18–24 months</span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-key">Design Life</span>
+            <span class="spec-val">40 years</span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-key">LCOE Target</span>
+            <span class="spec-val">&lt; $45/MWh</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- USE CASES -->
+  <section class="section" id="cases">
+    <div class="container">
+      <div class="section-header">
+        <div class="reveal">
+          <div class="section-eyebrow">03 &mdash; Use Cases</div>
+          <h2 class="section-title">Built for compute infrastructure</h2>
+        </div>
+        <p class="section-desc reveal reveal-delay-1">
+          From hyperscale training clusters to edge deployments, Nucleon provides the firm power that modern compute demands.
+        </p>
+      </div>
+      <div class="cases-list">
+        <div class="case-item reveal">
+          <span class="case-index">01</span>
+          <div class="case-content">
+            <h3>GPU Training Clusters</h3>
+            <p>Sustained multi-megawatt draw for large-scale model training. No demand charges, no curtailment risk. Power your fleet around the clock.</p>
+          </div>
+          <span class="case-tag">AI / HPC</span>
+        </div>
+        <div class="case-item reveal reveal-delay-1">
+          <span class="case-index">02</span>
+          <div class="case-content">
+            <h3>Remote Data Centers</h3>
+            <p>Deploy compute capacity where grid power is unavailable or unreliable. Fully off-grid operation with zero carbon emissions.</p>
+          </div>
+          <span class="case-tag">Edge</span>
+        </div>
+        <div class="case-item reveal reveal-delay-2">
+          <span class="case-index">03</span>
+          <div class="case-content">
+            <h3>Campus Baseload</h3>
+            <p>Supplement or replace grid feeds at existing campuses. Stack multiple NR-50 modules to match growing capacity requirements.</p>
+          </div>
+          <span class="case-tag">Colocation</span>
+        </div>
+        <div class="case-item reveal reveal-delay-3">
+          <span class="case-index">04</span>
+          <div class="case-content">
+            <h3>Net-Zero Commitments</h3>
+            <p>Firm, carbon-free power for Scope 2 reduction. No intermittency, no RECs — actual zero-emission electrons on-site.</p>
+          </div>
+          <span class="case-tag">ESG</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- CTA -->
+  <section class="cta" id="contact">
+    <div class="container">
+      <div class="reveal">
+        <div class="cta-eyebrow">04 &mdash; Get Started</div>
+        <h2>Power your next facility</h2>
+        <p class="cta-desc">
+          We're partnering with data center operators and cloud providers to deploy the first NR-50 units by 2028.
+        </p>
+        <div class="cta-actions">
+          <a href="mailto:contact@nucleon.energy" class="btn btn--primary">Schedule a Briefing</a>
+          <span class="cta-or">or</span>
+          <a href="#" class="btn">Download Whitepaper</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-inner">
+        <span class="footer-left">&copy; 2026 Nucleon Energy, Inc.</span>
+        <ul class="footer-links">
+          <li><a href="#">Privacy</a></li>
+          <li><a href="#">Terms</a></li>
+          <li><a href="#">Careers</a></li>
+          <li><a href="#">Press</a></li>
+        </ul>
+      </div>
+    </div>
+  </footer>
+
+  <!-- SCROLL REVEAL -->
+  <script>
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, {
+      threshold: 0.1,
+      rootMargin: '0px 0px -60px 0px'
+    });
+
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Exoflop — Orbital Compute Infrastructure</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600;700;800&family=Urbanist:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-primary: #060612;
+      --bg-surface: #0e0e22;
+      --bg-surface-hover: #14143a;
+      --bg-elevated: #1a1a3e;
+      --border-subtle: #1c1c3a;
+      --border-default: #2a2a52;
+      --text-primary: #e0e0f0;
+      --text-secondary: #7878a8;
+      --text-muted: #4a4a6e;
+      --accent: #6366f1;
+      --accent-hover: #818cf8;
+      --font-mono: 'IBM Plex Mono', monospace;
+      --font-sans: 'Urbanist', -apple-system, sans-serif;
+      --status-green: #22c55e;
+      --bar-height: 48px;
+    }
+
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      scroll-snap-type: y mandatory;
+      overflow-y: scroll;
+      scrollbar-width: none;
+    }
+
+    html::-webkit-scrollbar {
+      display: none;
+    }
+
+    body {
+      font-family: var(--font-mono);
+      background: var(--bg-primary);
+    }
+
+    /* ================================================================
+       SECTIONS — FULL VIEWPORT SNAP
+       ================================================================ */
+
+    .section {
+      height: 100vh;
+      scroll-snap-align: start;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      padding: 0 clamp(2rem, 5vw, 6rem);
+      padding-bottom: var(--bar-height);
+    }
+
+    /* ================================================================
+       REVEAL ANIMATION
+       ================================================================ */
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* stagger children */
+    .reveal-stagger .reveal-child {
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .reveal-stagger.visible .reveal-child {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .reveal-stagger.visible .reveal-child:nth-child(1) { transition-delay: 0s; }
+    .reveal-stagger.visible .reveal-child:nth-child(2) { transition-delay: 0.12s; }
+    .reveal-stagger.visible .reveal-child:nth-child(3) { transition-delay: 0.24s; }
+    .reveal-stagger.visible .reveal-child:nth-child(4) { transition-delay: 0.36s; }
+
+    /* ================================================================
+       SECTION 1 — TITLE
+       ================================================================ */
+
+    .s-title {
+      flex-direction: column;
+      text-align: center;
+      gap: 0;
+    }
+
+    .s-title__logo {
+      font-size: clamp(5rem, 15vw, 14rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1;
+      color: var(--text-primary);
+      will-change: transform;
+    }
+
+    .s-title__sub {
+      font-size: clamp(0.5rem, 1vw, 0.75rem);
+      color: var(--text-muted);
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      margin-top: clamp(1.5rem, 3vh, 3rem);
+    }
+
+    .s-title__chevron {
+      position: absolute;
+      bottom: calc(var(--bar-height) + 3rem);
+      left: 50%;
+      transform: translateX(-50%);
+      width: 20px;
+      height: 20px;
+      border-right: 1.5px solid var(--text-muted);
+      border-bottom: 1.5px solid var(--text-muted);
+      transform: translateX(-50%) rotate(45deg);
+      animation: chevron-bounce 2s ease-in-out infinite;
+      opacity: 0.5;
+    }
+
+    @keyframes chevron-bounce {
+      0%, 100% { bottom: calc(var(--bar-height) + 3rem); }
+      50% { bottom: calc(var(--bar-height) + 2.2rem); }
+    }
+
+    /* ================================================================
+       SECTION 2 — PROBLEM
+       ================================================================ */
+
+    .s-problem {
+      padding: 0;
+    }
+
+    .s-problem__inner {
+      display: flex;
+      width: 100%;
+      height: 100%;
+      align-items: center;
+    }
+
+    .s-problem__left {
+      width: 40%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 0 clamp(2rem, 4vw, 5rem);
+      border-right: 1px solid var(--border-default);
+      height: 100%;
+    }
+
+    .s-problem__number {
+      font-size: clamp(4rem, 10vw, 8rem);
+      font-weight: 700;
+      line-height: 1;
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+    }
+
+    .s-problem__label {
+      font-size: clamp(0.5rem, 0.8vw, 0.6875rem);
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      margin-top: 1rem;
+    }
+
+    .s-problem__right {
+      width: 60%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 clamp(2rem, 5vw, 6rem);
+    }
+
+    .s-problem__text {
+      font-family: var(--font-sans);
+      font-size: clamp(0.9375rem, 1.2vw, 1.125rem);
+      line-height: 1.75;
+      color: var(--text-secondary);
+      max-width: 480px;
+    }
+
+    /* ================================================================
+       SECTION 3 — HOW IT WORKS
+       ================================================================ */
+
+    .s-how {
+      flex-direction: column;
+      justify-content: center;
+      padding-left: clamp(2rem, 5vw, 8rem);
+      padding-right: clamp(2rem, 5vw, 8rem);
+    }
+
+    .s-how__rows {
+      width: 100%;
+      max-width: 960px;
+    }
+
+    .s-how__row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      padding: clamp(1.5rem, 3vh, 2.5rem) 0;
+      border-bottom: 1px solid var(--border-default);
+    }
+
+    .s-how__row:last-child {
+      border-bottom: none;
+    }
+
+    .s-how__index {
+      font-size: clamp(0.625rem, 0.9vw, 0.75rem);
+      color: var(--text-muted);
+      letter-spacing: 0.1em;
+      min-width: 3rem;
+      flex-shrink: 0;
+    }
+
+    .s-how__keyword {
+      font-family: var(--font-sans);
+      font-size: clamp(1.5rem, 3.5vw, 3rem);
+      font-weight: 600;
+      color: var(--text-primary);
+      flex: 1;
+      padding: 0 2rem;
+    }
+
+    .s-how__desc {
+      font-size: clamp(0.625rem, 0.85vw, 0.75rem);
+      color: var(--text-secondary);
+      text-align: right;
+      max-width: 280px;
+      flex-shrink: 0;
+      letter-spacing: 0.02em;
+    }
+
+    /* ================================================================
+       SECTION 4 — CONSTELLATION
+       ================================================================ */
+
+    .s-constellation {
+      flex-direction: column;
+      gap: clamp(2rem, 4vh, 4rem);
+    }
+
+    .constellation {
+      position: relative;
+      width: min(400px, 70vw);
+      height: min(400px, 70vw);
+    }
+
+    .constellation__ring {
+      position: absolute;
+      border: 1px solid var(--border-subtle);
+      border-radius: 50%;
+    }
+
+    .constellation__ring--1 {
+      width: 100%;
+      height: 100%;
+      top: 0;
+      left: 0;
+    }
+
+    .constellation__ring--2 {
+      width: 66%;
+      height: 66%;
+      top: 17%;
+      left: 17%;
+    }
+
+    .constellation__ring--3 {
+      width: 33%;
+      height: 33%;
+      top: 33.5%;
+      left: 33.5%;
+    }
+
+    .constellation__node {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      background: var(--accent);
+      border-radius: 50%;
+      animation: node-pulse 3s ease-in-out infinite;
+    }
+
+    @keyframes node-pulse {
+      0%, 100% { opacity: 0.4; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.5); }
+    }
+
+    .s-constellation__label {
+      font-size: clamp(0.5rem, 0.8vw, 0.6875rem);
+      color: var(--text-muted);
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+    }
+
+    /* ================================================================
+       SECTION 5 — NUMBERS
+       ================================================================ */
+
+    .s-numbers {
+      flex-direction: column;
+    }
+
+    .s-numbers__grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: clamp(3rem, 6vw, 6rem);
+      text-align: center;
+    }
+
+    .s-numbers__item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .s-numbers__value {
+      font-size: clamp(3rem, 8vw, 7rem);
+      font-weight: 600;
+      line-height: 1;
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+    }
+
+    .s-numbers__label {
+      font-size: 0.625rem;
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+      color: var(--text-muted);
+    }
+
+    /* ================================================================
+       SECTION 6 — CONTACT
+       ================================================================ */
+
+    .s-contact {
+      flex-direction: column;
+      gap: clamp(1.5rem, 3vh, 2.5rem);
+      text-align: center;
+    }
+
+    .s-contact__email {
+      font-size: clamp(1.5rem, 3vw, 2.5rem);
+      font-weight: 400;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+    }
+
+    .s-contact__sub {
+      font-size: clamp(0.5rem, 0.8vw, 0.6875rem);
+      color: var(--text-muted);
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+    }
+
+    .s-contact__link {
+      color: var(--accent);
+      text-decoration: none;
+      font-size: clamp(0.6875rem, 0.9vw, 0.8125rem);
+      border-bottom: 1px solid var(--accent);
+      padding-bottom: 2px;
+      transition: color 0.2s, border-color 0.2s;
+      letter-spacing: 0.05em;
+    }
+
+    .s-contact__link:hover {
+      color: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    /* ================================================================
+       BOTTOM DATA BAR — PERSISTENT
+       ================================================================ */
+
+    .databar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: var(--bar-height);
+      background: var(--bg-elevated);
+      border-top: 1px solid var(--border-default);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(1rem, 3vw, 3rem);
+      z-index: 100;
+      font-family: var(--font-mono);
+      font-size: clamp(0.5rem, 0.75vw, 0.6875rem);
+      color: var(--text-secondary);
+      letter-spacing: 0.05em;
+      padding: 0 1.5rem;
+    }
+
+    .databar__item {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      white-space: nowrap;
+    }
+
+    .databar__key {
+      color: var(--text-muted);
+    }
+
+    .databar__val {
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .databar__sep {
+      color: var(--border-default);
+      user-select: none;
+    }
+
+    .databar__status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--status-green);
+      animation: status-blink 2s ease-in-out infinite;
+      display: inline-block;
+    }
+
+    @keyframes status-blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    /* ================================================================
+       DOT NAV — RIGHT EDGE
+       ================================================================ */
+
+    .dotnav {
+      position: fixed;
+      right: clamp(1rem, 2vw, 2rem);
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+      z-index: 90;
+    }
+
+    .dotnav__track {
+      width: 1px;
+      height: 160px;
+      background: var(--border-subtle);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .dotnav__dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      transition: background 0.3s, transform 0.3s;
+      cursor: pointer;
+      position: relative;
+      z-index: 1;
+      border: none;
+      padding: 0;
+      outline: none;
+    }
+
+    .dotnav__dot:hover {
+      background: var(--text-secondary);
+    }
+
+    .dotnav__dot.active {
+      background: var(--accent);
+      transform: scale(1.5);
+    }
+
+    /* ================================================================
+       RESPONSIVE — 768px
+       ================================================================ */
+
+    @media (max-width: 768px) {
+      .s-problem__inner {
+        flex-direction: column;
+      }
+
+      .s-problem__left {
+        width: 100%;
+        height: auto;
+        border-right: none;
+        border-bottom: 1px solid var(--border-default);
+        padding: 3rem 2rem;
+        flex: 0 0 auto;
+      }
+
+      .s-problem__right {
+        width: 100%;
+        padding: 2rem;
+        flex: 1;
+      }
+
+      .s-how__row {
+        flex-direction: column;
+        gap: 0.5rem;
+        align-items: flex-start;
+      }
+
+      .s-how__keyword {
+        padding: 0;
+      }
+
+      .s-how__desc {
+        text-align: left;
+        max-width: none;
+      }
+
+      .s-numbers__grid {
+        grid-template-columns: 1fr;
+        gap: 2.5rem;
+      }
+
+      .databar {
+        gap: 0.5rem;
+        font-size: 0.45rem;
+        overflow-x: auto;
+        justify-content: flex-start;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      .dotnav {
+        right: 0.75rem;
+      }
+
+      /* hide some constellation nodes on mobile */
+      .constellation__node.mobile-hide {
+        display: none;
+      }
+    }
+
+    /* ================================================================
+       VERY SMALL SCREENS
+       ================================================================ */
+
+    @media (max-width: 480px) {
+      .s-title__logo {
+        font-size: clamp(3rem, 18vw, 5rem);
+      }
+
+      /* hide separators on very small */
+      .databar__sep:nth-child(n+6) {
+        display: none;
+      }
+
+      .databar__item:nth-child(n+4) {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ============================================================
+       SECTION 1 — TITLE
+       ============================================================ -->
+  <section class="section s-title" data-section="0" aria-label="Exoflop title">
+    <div class="reveal" style="text-align:center;">
+      <div class="s-title__logo">EXOFLOP</div>
+      <div class="s-title__sub">orbital compute infrastructure // 2026</div>
+    </div>
+    <div class="s-title__chevron" aria-hidden="true"></div>
+  </section>
+
+  <!-- ============================================================
+       SECTION 2 — PROBLEM
+       ============================================================ -->
+  <section class="section s-problem" data-section="1" aria-label="The problem">
+    <div class="s-problem__inner reveal">
+      <div class="s-problem__left">
+        <div class="s-problem__number">4.2ms</div>
+        <div class="s-problem__label">satellite-to-satellite latency</div>
+      </div>
+      <div class="s-problem__right">
+        <p class="s-problem__text">
+          Terrestrial compute is hitting hard limits. Data centers are chained to power grids, burned
+          by cooling costs, and tangled in jurisdictional red tape. The speed of light in fiber is
+          30% slower than in vacuum. We moved the compute to orbit&mdash;closer to the backbone of
+          the internet, free from geography, cooled by the void. No grid dependency. No borders.
+          No cooling bill.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SECTION 3 — HOW IT WORKS
+       ============================================================ -->
+  <section class="section s-how" data-section="2" aria-label="How it works">
+    <div class="s-how__rows reveal-stagger">
+      <div class="s-how__row reveal-child">
+        <span class="s-how__index">01</span>
+        <span class="s-how__keyword">LAUNCH</span>
+        <span class="s-how__desc">Rideshare to 550km LEO</span>
+      </div>
+      <div class="s-how__row reveal-child">
+        <span class="s-how__index">02</span>
+        <span class="s-how__keyword">MESH</span>
+        <span class="s-how__desc">Laser optical inter-satellite links</span>
+      </div>
+      <div class="s-how__row reveal-child">
+        <span class="s-how__index">03</span>
+        <span class="s-how__keyword">COMPUTE</span>
+        <span class="s-how__desc">Standard GPU API, zero changes</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SECTION 4 — CONSTELLATION
+       ============================================================ -->
+  <section class="section s-constellation" data-section="3" aria-label="Constellation map">
+    <div class="constellation reveal" role="img" aria-label="Orbital constellation visualization with 48 satellite nodes across 3 orbit rings">
+      <!-- three rings -->
+      <div class="constellation__ring constellation__ring--1"></div>
+      <div class="constellation__ring constellation__ring--2"></div>
+      <div class="constellation__ring constellation__ring--3"></div>
+      <!-- nodes are positioned via JS for precision -->
+    </div>
+    <div class="s-constellation__label reveal">48 active nodes // LEO 550km</div>
+  </section>
+
+  <!-- ============================================================
+       SECTION 5 — NUMBERS
+       ============================================================ -->
+  <section class="section s-numbers" data-section="4" aria-label="Key metrics">
+    <div class="s-numbers__grid reveal-stagger">
+      <div class="s-numbers__item reveal-child">
+        <div class="s-numbers__value" data-count-to="99.99" data-suffix="%" data-decimals="2">99.99%</div>
+        <div class="s-numbers__label">uptime</div>
+      </div>
+      <div class="s-numbers__item reveal-child">
+        <div class="s-numbers__value" data-static="true">&lt; 1ms</div>
+        <div class="s-numbers__label">inter-node latency</div>
+      </div>
+      <div class="s-numbers__item reveal-child">
+        <div class="s-numbers__value" data-count-to="48" data-decimals="0">48</div>
+        <div class="s-numbers__label">orbital nodes</div>
+      </div>
+      <div class="s-numbers__item reveal-child">
+        <div class="s-numbers__value" data-static="true">0 W</div>
+        <div class="s-numbers__label">cooling &mdash; passive thermal</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SECTION 6 — CONTACT
+       ============================================================ -->
+  <section class="section s-contact" data-section="5" aria-label="Contact">
+    <div class="reveal" style="display:flex;flex-direction:column;align-items:center;gap:inherit;">
+      <div class="s-contact__email">hello@exoflop.com</div>
+      <div class="s-contact__sub">Series A // accepting design partners</div>
+      <a href="mailto:hello@exoflop.com" class="s-contact__link">Request access &rarr;</a>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       PERSISTENT BOTTOM DATA BAR
+       ============================================================ -->
+  <div class="databar" role="status" aria-label="Telemetry readouts">
+    <div class="databar__item">
+      <span class="databar__key">NODES:</span>
+      <span class="databar__val" id="bar-nodes">48</span>
+    </div>
+    <span class="databar__sep" aria-hidden="true">|</span>
+    <div class="databar__item">
+      <span class="databar__key">LATENCY:</span>
+      <span class="databar__val" id="bar-latency">4.2ms</span>
+    </div>
+    <span class="databar__sep" aria-hidden="true">|</span>
+    <div class="databar__item">
+      <span class="databar__key">UPTIME:</span>
+      <span class="databar__val" id="bar-uptime">99.99%</span>
+    </div>
+    <span class="databar__sep" aria-hidden="true">|</span>
+    <div class="databar__item">
+      <span class="databar__key">ORBIT:</span>
+      <span class="databar__val" id="bar-orbit">550km</span>
+    </div>
+    <span class="databar__sep" aria-hidden="true">|</span>
+    <div class="databar__item">
+      <span class="databar__key">STATUS:</span>
+      <span class="databar__val"><span class="databar__status-dot" aria-label="Operational"></span> OPERATIONAL</span>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       DOT NAV — RIGHT EDGE
+       ============================================================ -->
+  <nav class="dotnav" aria-label="Section navigation">
+    <div class="dotnav__track">
+      <button class="dotnav__dot active" data-target="0" aria-label="Title section"></button>
+      <button class="dotnav__dot" data-target="1" aria-label="Problem section"></button>
+      <button class="dotnav__dot" data-target="2" aria-label="How it works section"></button>
+      <button class="dotnav__dot" data-target="3" aria-label="Constellation section"></button>
+      <button class="dotnav__dot" data-target="4" aria-label="Numbers section"></button>
+      <button class="dotnav__dot" data-target="5" aria-label="Contact section"></button>
+    </div>
+  </nav>
+
+  <!-- ============================================================
+       JAVASCRIPT
+       ============================================================ -->
+  <script>
+    (function () {
+      'use strict';
+
+      // ---- constellation node generation ----
+      function buildConstellation() {
+        const container = document.querySelector('.constellation');
+        if (!container) return;
+
+        const isMobile = window.innerWidth <= 768;
+        const rings = [
+          { radius: 50, count: isMobile ? 10 : 16 },
+          { radius: 33, count: isMobile ? 7 : 10 },
+          { radius: 16.5, count: isMobile ? 3 : 6 },
+        ];
+
+        // remove old nodes
+        container.querySelectorAll('.constellation__node').forEach(n => n.remove());
+
+        let nodeIndex = 0;
+        rings.forEach(function (ring) {
+          for (let i = 0; i < ring.count; i++) {
+            var angle = (2 * Math.PI * i) / ring.count;
+            // slight randomness to avoid mechanical regularity
+            var jitter = (Math.random() - 0.5) * 4;
+            var cx = 50 + ring.radius * Math.cos(angle) + jitter;
+            var cy = 50 + ring.radius * Math.sin(angle) + jitter;
+
+            var dot = document.createElement('div');
+            dot.className = 'constellation__node';
+            if (nodeIndex >= (isMobile ? 14 : 22)) {
+              dot.classList.add('mobile-hide');
+            }
+            dot.style.left = cx + '%';
+            dot.style.top = cy + '%';
+            dot.style.animationDelay = (nodeIndex * 0.15) + 's';
+            container.appendChild(dot);
+            nodeIndex++;
+          }
+        });
+      }
+
+      buildConstellation();
+      window.addEventListener('resize', debounce(buildConstellation, 300));
+
+      function debounce(fn, ms) {
+        var timer;
+        return function () {
+          clearTimeout(timer);
+          timer = setTimeout(fn, ms);
+        };
+      }
+
+      // ---- intersection observer for reveals ----
+      var revealEls = document.querySelectorAll('.reveal, .reveal-stagger');
+      var revealObserver = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+          }
+        });
+      }, { threshold: 0.2 });
+
+      revealEls.forEach(function (el) {
+        revealObserver.observe(el);
+      });
+
+      // ---- section tracking for dot nav + data bar ----
+      var sections = document.querySelectorAll('.section');
+      var dots = document.querySelectorAll('.dotnav__dot');
+      var currentSection = 0;
+
+      var sectionObserver = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            var idx = parseInt(entry.target.getAttribute('data-section'), 10);
+            currentSection = idx;
+            updateDots(idx);
+            updateDataBar(idx);
+          }
+        });
+      }, { threshold: 0.55 });
+
+      sections.forEach(function (s) {
+        sectionObserver.observe(s);
+      });
+
+      // dot nav click
+      dots.forEach(function (dot) {
+        dot.addEventListener('click', function () {
+          var target = parseInt(this.getAttribute('data-target'), 10);
+          sections[target].scrollIntoView({ behavior: 'smooth' });
+        });
+      });
+
+      function updateDots(idx) {
+        dots.forEach(function (d, i) {
+          d.classList.toggle('active', i === idx);
+        });
+      }
+
+      // ---- data bar animation ----
+      var barNodes = document.getElementById('bar-nodes');
+      var barLatency = document.getElementById('bar-latency');
+      var barUptime = document.getElementById('bar-uptime');
+      var barOrbit = document.getElementById('bar-orbit');
+
+      var barStates = [
+        { nodes: 48, latency: '4.2ms', uptime: '99.99%', orbit: '550km' },
+        { nodes: 48, latency: '4.2ms', uptime: '99.99%', orbit: '550km' },
+        { nodes: 48, latency: '3.8ms', uptime: '99.99%', orbit: '550km' },
+        { nodes: 48, latency: '4.1ms', uptime: '99.99%', orbit: '550km' },
+        { nodes: 48, latency: '4.2ms', uptime: '99.99%', orbit: '550km' },
+        { nodes: 48, latency: '4.2ms', uptime: '99.99%', orbit: '550km' },
+      ];
+
+      function updateDataBar(idx) {
+        var state = barStates[idx] || barStates[0];
+        animateValue(barNodes, parseInt(barNodes.textContent, 10) || 0, state.nodes, 600, 0);
+        barLatency.textContent = state.latency;
+        barUptime.textContent = state.uptime;
+        barOrbit.textContent = state.orbit;
+      }
+
+      function animateValue(el, start, end, duration, decimals) {
+        var startTime = null;
+        function step(timestamp) {
+          if (!startTime) startTime = timestamp;
+          var progress = Math.min((timestamp - startTime) / duration, 1);
+          var current = start + (end - start) * easeOut(progress);
+          el.textContent = decimals > 0 ? current.toFixed(decimals) : Math.round(current);
+          if (progress < 1) {
+            requestAnimationFrame(step);
+          }
+        }
+        requestAnimationFrame(step);
+      }
+
+      function easeOut(t) {
+        return 1 - Math.pow(1 - t, 3);
+      }
+
+      // ---- number counting animation on reveal ----
+      var numberEls = document.querySelectorAll('.s-numbers__value[data-count-to]');
+      var numberObserver = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting && !entry.target.dataset.counted) {
+            entry.target.dataset.counted = 'true';
+            var target = parseFloat(entry.target.dataset.countTo);
+            var suffix = entry.target.dataset.suffix || '';
+            var decimals = parseInt(entry.target.dataset.decimals, 10) || 0;
+            animateNumber(entry.target, 0, target, 1200, decimals, suffix);
+          }
+        });
+      }, { threshold: 0.5 });
+
+      numberEls.forEach(function (el) {
+        numberObserver.observe(el);
+      });
+
+      function animateNumber(el, start, end, duration, decimals, suffix) {
+        var startTime = null;
+        function step(timestamp) {
+          if (!startTime) startTime = timestamp;
+          var progress = Math.min((timestamp - startTime) / duration, 1);
+          var current = start + (end - start) * easeOut(progress);
+          el.textContent = (decimals > 0 ? current.toFixed(decimals) : Math.round(current)) + suffix;
+          if (progress < 1) {
+            requestAnimationFrame(step);
+          }
+        }
+        requestAnimationFrame(step);
+      }
+
+      // ---- subtle parallax on title ----
+      var titleLogo = document.querySelector('.s-title__logo');
+      if (titleLogo) {
+        window.addEventListener('scroll', function () {
+          var scrollY = window.scrollY || window.pageYOffset;
+          var vh = window.innerHeight;
+          // only affect while first section is partially visible
+          if (scrollY < vh) {
+            var ratio = scrollY / vh;
+            var scale = 1 - ratio * 0.15;
+            var opacity = 1 - ratio * 0.6;
+            titleLogo.style.transform = 'scale(' + Math.max(scale, 0.85) + ')';
+            titleLogo.style.opacity = Math.max(opacity, 0.4);
+          }
+        }, { passive: true });
+      }
+
+    })();
+  </script>
+</body>
+</html>

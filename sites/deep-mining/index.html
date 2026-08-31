@@ -1,0 +1,1391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Abyssal — Autonomous Underwater Mining</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600&family=Urbanist:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-primary: #04080e;
+      --bg-surface: #0c1420;
+      --bg-surface-hover: #142030;
+      --bg-elevated: #1a2838;
+      --border-subtle: #1e2e42;
+      --border-default: #2a3e58;
+      --text-primary: #e2e6f0;
+      --text-secondary: #8898b8;
+      --text-muted: #5a6e90;
+      --accent: #0ea5e9;
+      --accent-hover: #38bdf8;
+      --font-mono: 'IBM Plex Mono', monospace;
+      --font-sans: 'Urbanist', -apple-system, sans-serif;
+    }
+
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      overflow-x: hidden;
+    }
+
+    body {
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* ============================================
+       FULL-VIEWPORT SECTIONS
+       ============================================ */
+    .panel {
+      height: 100vh;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .panel--surface {
+      background: var(--bg-primary);
+    }
+
+    .panel--problem {
+      background: var(--bg-surface);
+    }
+
+    .panel--fleet {
+      background: var(--bg-primary);
+    }
+
+    .panel--harvest {
+      background: var(--bg-surface);
+    }
+
+    .panel--contact {
+      background: var(--bg-primary);
+    }
+
+    /* ============================================
+       SECTION 1: SURFACE — THE TITLE
+       ============================================ */
+    .surface-title {
+      font-family: var(--font-sans);
+      font-weight: 300;
+      font-size: 12vw;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--text-primary);
+      line-height: 1;
+      text-align: center;
+      user-select: none;
+      will-change: transform, opacity;
+    }
+
+    .surface-subtitle {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      text-align: center;
+      margin-top: 2rem;
+    }
+
+    .scroll-hint {
+      position: absolute;
+      bottom: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .scroll-hint-text {
+      font-family: var(--font-mono);
+      font-size: 0.625rem;
+      color: var(--text-muted);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .scroll-chevron {
+      width: 20px;
+      height: 20px;
+      border-right: 1px solid var(--text-muted);
+      border-bottom: 1px solid var(--text-muted);
+      transform: rotate(45deg);
+      animation: chevronBounce 2s ease-in-out infinite;
+    }
+
+    @keyframes chevronBounce {
+      0%, 100% { transform: rotate(45deg) translateY(0); opacity: 0.4; }
+      50% { transform: rotate(45deg) translateY(6px); opacity: 1; }
+    }
+
+    /* ============================================
+       SECTION 2: THE PROBLEM — SPLIT LAYOUT
+       ============================================ */
+    .problem-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      width: 100%;
+      height: 100%;
+    }
+
+    .problem-left {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 4rem 6rem;
+      border-right: 1px solid var(--border-default);
+    }
+
+    .problem-stat {
+      font-family: var(--font-sans);
+      font-weight: 800;
+      font-size: clamp(4rem, 12vw, 10rem);
+      line-height: 0.85;
+      letter-spacing: -0.04em;
+      color: var(--text-primary);
+    }
+
+    .problem-stat-unit {
+      font-family: var(--font-mono);
+      font-size: clamp(1rem, 1.5vw, 1.25rem);
+      color: var(--accent);
+      display: inline;
+      vertical-align: super;
+      margin-left: 0.25em;
+    }
+
+    .problem-label {
+      font-family: var(--font-sans);
+      font-size: clamp(0.875rem, 1.2vw, 1.125rem);
+      color: var(--text-secondary);
+      line-height: 1.6;
+      max-width: 28ch;
+      margin-top: 1.5rem;
+    }
+
+    .problem-right {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 4rem 6rem;
+    }
+
+    .problem-right-label {
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 3rem;
+    }
+
+    .bar-chart {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .bar-row {
+      display: flex;
+      flex-direction: column;
+      gap: 0.375rem;
+    }
+
+    .bar-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+
+    .bar-country {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .bar-percent {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-primary);
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 6px;
+      background: var(--border-default);
+      position: relative;
+      border-radius: 3px;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: var(--accent);
+      width: var(--bar-width, 0%);
+      transition: width 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* ============================================
+       SECTION 3: THE FLEET — ROBOT BLUEPRINT
+       ============================================ */
+    .fleet-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+      padding: 0 4rem;
+    }
+
+    .fleet-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      margin-bottom: 3rem;
+    }
+
+    .blueprint {
+      position: relative;
+      width: min(700px, 80vw);
+      height: min(320px, 40vh);
+      border: 1px solid var(--border-default);
+      margin-bottom: 3rem;
+    }
+
+    /* Internal structure lines */
+    .blueprint::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: var(--border-default);
+    }
+
+    .blueprint::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 33.33%;
+      width: 1px;
+      background: var(--border-default);
+    }
+
+    .blueprint-vline2 {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 66.66%;
+      width: 1px;
+      background: var(--border-default);
+    }
+
+    /* Blueprint cross-hatch corners */
+    .blueprint-corner {
+      position: absolute;
+      width: 12px;
+      height: 12px;
+    }
+
+    .blueprint-corner--tl {
+      top: -1px;
+      left: -1px;
+      border-top: 2px solid var(--accent);
+      border-left: 2px solid var(--accent);
+    }
+
+    .blueprint-corner--tr {
+      top: -1px;
+      right: -1px;
+      border-top: 2px solid var(--accent);
+      border-right: 2px solid var(--accent);
+    }
+
+    .blueprint-corner--bl {
+      bottom: -1px;
+      left: -1px;
+      border-bottom: 2px solid var(--accent);
+      border-left: 2px solid var(--accent);
+    }
+
+    .blueprint-corner--br {
+      bottom: -1px;
+      right: -1px;
+      border-bottom: 2px solid var(--accent);
+      border-right: 2px solid var(--accent);
+    }
+
+    /* Internal hull shape */
+    .hull-body {
+      position: absolute;
+      top: 20%;
+      left: 8%;
+      right: 8%;
+      bottom: 20%;
+      border: 1px solid var(--text-muted);
+    }
+
+    /* Nose taper */
+    .hull-nose {
+      position: absolute;
+      top: 20%;
+      right: 3%;
+      width: 5%;
+      bottom: 20%;
+      border-right: 1px solid var(--border-default);
+      border-top: 1px solid var(--border-default);
+      border-bottom: 1px solid var(--border-default);
+      clip-path: polygon(0 0, 100% 30%, 100% 70%, 0 100%);
+    }
+
+    /* Component labels with connecting lines */
+    .bp-label {
+      position: absolute;
+      display: flex;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 0.625rem;
+      color: var(--text-secondary);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .bp-label-line {
+      background: var(--border-default);
+    }
+
+    /* Label: Titanium Hull — top left area */
+    .bp-label--hull {
+      top: 6%;
+      left: 12%;
+    }
+    .bp-label--hull .bp-label-line {
+      width: 0;
+      height: 1px;
+      margin-left: 8px;
+      transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .bp-label--hull.active .bp-label-line { width: 40px; }
+
+    /* Label: Sonar Array — top right */
+    .bp-label--sonar {
+      top: 6%;
+      right: 12%;
+      flex-direction: row-reverse;
+    }
+    .bp-label--sonar .bp-label-line {
+      width: 0;
+      height: 1px;
+      margin-right: 8px;
+      transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.1s;
+    }
+    .bp-label--sonar.active .bp-label-line { width: 40px; }
+
+    /* Label: Collection Arm — bottom left */
+    .bp-label--arm {
+      bottom: 6%;
+      left: 12%;
+    }
+    .bp-label--arm .bp-label-line {
+      width: 0;
+      height: 1px;
+      margin-left: 8px;
+      transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.2s;
+    }
+    .bp-label--arm.active .bp-label-line { width: 55px; }
+
+    /* Label: Nodule Processor — center */
+    .bp-label--processor {
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: var(--accent);
+      font-size: 0.6875rem;
+    }
+
+    /* Label: Ballast System — bottom right */
+    .bp-label--ballast {
+      bottom: 6%;
+      right: 12%;
+      flex-direction: row-reverse;
+    }
+    .bp-label--ballast .bp-label-line {
+      width: 0;
+      height: 1px;
+      margin-right: 8px;
+      transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.3s;
+    }
+    .bp-label--ballast.active .bp-label-line { width: 45px; }
+
+    /* Thruster indicators */
+    .thruster {
+      position: absolute;
+      width: 8px;
+      height: 20px;
+      border: 1px solid var(--text-muted);
+    }
+
+    .thruster--top-l { top: 10%; left: 20%; }
+    .thruster--top-r { top: 10%; right: 14%; }
+    .thruster--bot-l { bottom: 10%; left: 20%; }
+    .thruster--bot-r { bottom: 10%; right: 14%; }
+    .thruster--mid-l { top: calc(50% - 10px); left: 4%; }
+    .thruster--mid-r { top: calc(50% - 10px); right: 4%; }
+
+    .fleet-specs {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      letter-spacing: 0.04em;
+      text-align: center;
+    }
+
+    .fleet-specs span {
+      color: var(--text-secondary);
+    }
+
+    .fleet-specs-sep {
+      display: inline-block;
+      margin: 0 1rem;
+      color: var(--border-default);
+    }
+
+    /* ============================================
+       SECTION 4: THE HARVEST — MINERAL CARDS
+       ============================================ */
+    .harvest-content {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 0;
+    }
+
+    .harvest-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      padding: 0 6rem;
+      margin-bottom: 3rem;
+    }
+
+    .mineral-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      width: 100%;
+      border-top: 1px solid var(--border-default);
+      border-bottom: 1px solid var(--border-default);
+    }
+
+    .mineral-card {
+      padding: 3rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 280px;
+      border-right: 1px solid var(--border-default);
+    }
+
+    .mineral-card:last-child {
+      border-right: none;
+    }
+
+    .mineral-symbol {
+      font-family: var(--font-mono);
+      font-size: 6rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1;
+      letter-spacing: -0.03em;
+    }
+
+    .mineral-name {
+      font-family: var(--font-sans);
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-top: 0.5rem;
+    }
+
+    .mineral-use {
+      font-family: var(--font-mono);
+      font-size: 0.625rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-top: 1.5rem;
+      line-height: 1.7;
+    }
+
+    .mineral-yield {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--accent);
+      margin-top: 1rem;
+      letter-spacing: 0.02em;
+    }
+
+    /* ============================================
+       SECTION 5: CONTACT — MINIMAL
+       ============================================ */
+    .contact-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .contact-email {
+      font-family: var(--font-mono);
+      font-size: clamp(1rem, 2.5vw, 1.5rem);
+      color: var(--text-primary);
+      letter-spacing: 0.04em;
+      text-decoration: none;
+      border-bottom: 1px solid var(--border-default);
+      padding-bottom: 4px;
+      transition: border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .contact-email:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .contact-detail {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 1.5rem;
+      letter-spacing: 0.04em;
+    }
+
+    .contact-link {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      color: var(--text-secondary);
+      text-decoration: none;
+      border-bottom: 1px solid var(--border-default);
+      padding-bottom: 2px;
+      margin-top: 3rem;
+      transition: color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .contact-link:hover {
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    /* ============================================
+       DEPTH INDICATOR (RIGHT EDGE GAUGE)
+       ============================================ */
+    .depth-gauge {
+      position: fixed;
+      right: 2rem;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 0;
+      height: 50vh;
+      justify-content: space-between;
+    }
+
+    .depth-gauge-track {
+      position: absolute;
+      right: 0;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background: var(--border-default);
+    }
+
+    .depth-gauge-indicator {
+      position: absolute;
+      right: -2px;
+      top: 0;
+      width: 5px;
+      height: 20px;
+      background: var(--accent);
+      opacity: 1;
+      transition: top 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .depth-gauge-mark {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .depth-gauge-label {
+      font-family: var(--font-mono);
+      font-size: 0.5625rem;
+      color: var(--text-secondary);
+      letter-spacing: 0.06em;
+      text-align: right;
+      text-transform: uppercase;
+      transition: color 0.3s ease;
+      white-space: nowrap;
+    }
+
+    .depth-gauge-label.active {
+      color: var(--accent);
+    }
+
+    .depth-gauge-tick {
+      width: 8px;
+      height: 1px;
+      background: var(--text-secondary);
+      transition: background 0.3s ease;
+    }
+
+    .depth-gauge-tick.active {
+      background: var(--accent);
+      width: 12px;
+    }
+
+    /* ============================================
+       PERSISTENT BOTTOM DATA BAR
+       ============================================ */
+    .data-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 48px;
+      background: var(--bg-elevated);
+      border-top: 1px solid var(--border-default);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+      padding: 0 1rem;
+    }
+
+    .data-bar-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0 1.5rem;
+      border-right: 1px solid var(--border-default);
+      height: 100%;
+    }
+
+    .data-bar-item:last-child {
+      border-right: none;
+    }
+
+    .data-bar-key {
+      font-family: var(--font-mono);
+      font-size: 0.5625rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      white-space: nowrap;
+    }
+
+    .data-bar-value {
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      color: var(--text-primary);
+      letter-spacing: 0.02em;
+      min-width: 5ch;
+      white-space: nowrap;
+    }
+
+    .live-dot-container {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0 1rem;
+      height: 100%;
+    }
+
+    .live-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      animation: liveBlink 2s ease-in-out infinite;
+    }
+
+    @keyframes liveBlink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.2; }
+    }
+
+    .live-label {
+      font-family: var(--font-mono);
+      font-size: 0.5625rem;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+    }
+
+    /* ============================================
+       RESPONSIVE
+       ============================================ */
+    @media (max-width: 1024px) {
+      .problem-left {
+        padding: 3rem;
+      }
+      .problem-right {
+        padding: 3rem;
+      }
+      .harvest-eyebrow {
+        padding: 0 3rem;
+      }
+      .mineral-card {
+        padding: 2rem;
+      }
+      .mineral-symbol {
+        font-size: 4.5rem;
+      }
+      .depth-gauge {
+        right: 1rem;
+      }
+      .depth-gauge-label {
+        display: none;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .surface-title {
+        font-size: 16vw;
+      }
+
+      .problem-layout {
+        grid-template-columns: 1fr;
+        grid-template-rows: 1fr 1fr;
+      }
+
+      .problem-left {
+        border-right: none;
+        border-bottom: 1px solid var(--border-default);
+        padding: 2rem 2rem;
+      }
+
+      .problem-right {
+        padding: 2rem;
+      }
+
+      .problem-stat {
+        font-size: clamp(4rem, 18vw, 10rem);
+      }
+
+      .fleet-content {
+        padding: 0 2rem;
+      }
+
+      .blueprint {
+        width: 90vw;
+        height: 45vh;
+      }
+
+      .fleet-specs {
+        font-size: 0.625rem;
+      }
+
+      .fleet-specs-sep {
+        margin: 0 0.5rem;
+      }
+
+      .mineral-row {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .mineral-card:nth-child(2) {
+        border-right: none;
+      }
+
+      .mineral-card:nth-child(1),
+      .mineral-card:nth-child(2) {
+        border-bottom: 1px solid var(--border-default);
+      }
+
+      .mineral-symbol {
+        font-size: 4rem;
+      }
+
+      .mineral-card {
+        padding: 1.5rem;
+        min-height: auto;
+      }
+
+      .harvest-eyebrow {
+        padding: 0 2rem;
+      }
+
+      .data-bar {
+        overflow-x: auto;
+        justify-content: flex-start;
+      }
+
+      .data-bar-item {
+        padding: 0 0.75rem;
+        flex-shrink: 0;
+      }
+
+      .depth-gauge {
+        display: none;
+      }
+
+      .bp-label {
+        font-size: 0.5rem;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .surface-title {
+        font-size: 18vw;
+        letter-spacing: 0.1em;
+      }
+
+      .mineral-row {
+        grid-template-columns: 1fr;
+      }
+
+      .mineral-card {
+        border-right: none;
+        border-bottom: 1px solid var(--border-default);
+      }
+
+      .mineral-card:last-child {
+        border-bottom: none;
+      }
+
+      .problem-stat {
+        font-size: 26vw;
+      }
+
+      .fleet-specs span {
+        display: block;
+      }
+
+      .fleet-specs-sep {
+        display: none;
+      }
+
+      .fleet-specs {
+        line-height: 2.4;
+      }
+    }
+    /* ============================================
+       GSAP FALLBACK — VISIBLE BY DEFAULT
+       When GSAP/ScrollTrigger fails to fire,
+       content must still be visible.
+       ============================================ */
+    .gs-reveal {
+      opacity: 1 !important;
+      transform: none !important;
+    }
+  </style>
+  <noscript>
+    <style>
+      .problem-stat,
+      .problem-label,
+      .bar-row,
+      .fleet-eyebrow,
+      .fleet-specs,
+      .bp-label,
+      .harvest-eyebrow,
+      .mineral-card {
+        opacity: 1 !important;
+        transform: none !important;
+      }
+    </style>
+  </noscript>
+</head>
+<body>
+
+  <!-- ============================
+       DEPTH GAUGE (RIGHT EDGE)
+       ============================ -->
+  <nav class="depth-gauge" aria-label="Depth indicator">
+    <div class="depth-gauge-track"></div>
+    <div class="depth-gauge-indicator" id="gaugeIndicator"></div>
+
+    <div class="depth-gauge-mark" data-gauge="0">
+      <span class="depth-gauge-label active">0m</span>
+      <span class="depth-gauge-tick active"></span>
+    </div>
+    <div class="depth-gauge-mark" data-gauge="1">
+      <span class="depth-gauge-label">550m</span>
+      <span class="depth-gauge-tick"></span>
+    </div>
+    <div class="depth-gauge-mark" data-gauge="2">
+      <span class="depth-gauge-label">2,100m</span>
+      <span class="depth-gauge-tick"></span>
+    </div>
+    <div class="depth-gauge-mark" data-gauge="3">
+      <span class="depth-gauge-label">4,200m</span>
+      <span class="depth-gauge-tick"></span>
+    </div>
+    <div class="depth-gauge-mark" data-gauge="4">
+      <span class="depth-gauge-label">surface</span>
+      <span class="depth-gauge-tick"></span>
+    </div>
+  </nav>
+
+  <!-- ============================
+       SECTION 1: SURFACE (0m)
+       ============================ -->
+  <section class="panel panel--surface" data-section="0" aria-label="Surface">
+    <div style="display:flex;flex-direction:column;align-items:center;">
+      <h1 class="surface-title" id="heroTitle">ABYSSAL</h1>
+      <p class="surface-subtitle">autonomous deep-sea resource extraction</p>
+    </div>
+    <div class="scroll-hint">
+      <span class="scroll-hint-text">descend</span>
+      <div class="scroll-chevron"></div>
+    </div>
+  </section>
+
+  <!-- ============================
+       SECTION 2: THE PROBLEM (550m)
+       ============================ -->
+  <section class="panel panel--problem" data-section="1" aria-label="The Problem">
+    <div class="problem-layout">
+      <div class="problem-left">
+        <div class="problem-stat" id="problemStat">68<span class="problem-stat-unit">%</span></div>
+        <p class="problem-label" id="problemLabel">of critical minerals are concentrated in geopolitically unstable regions</p>
+      </div>
+      <div class="problem-right">
+        <div class="problem-right-label">mineral dependency by source region</div>
+        <div class="bar-chart" id="barChart">
+          <div class="bar-row" data-bar>
+            <div class="bar-label">
+              <span class="bar-country">DRC (Cobalt)</span>
+              <span class="bar-percent">73%</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill" data-width="73" style="--bar-width:73%"></div></div>
+          </div>
+          <div class="bar-row" data-bar>
+            <div class="bar-label">
+              <span class="bar-country">China (Rare Earths)</span>
+              <span class="bar-percent">60%</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill" data-width="60" style="--bar-width:60%"></div></div>
+          </div>
+          <div class="bar-row" data-bar>
+            <div class="bar-label">
+              <span class="bar-country">Indonesia (Nickel)</span>
+              <span class="bar-percent">49%</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill" data-width="49" style="--bar-width:49%"></div></div>
+          </div>
+          <div class="bar-row" data-bar>
+            <div class="bar-label">
+              <span class="bar-country">Chile (Copper)</span>
+              <span class="bar-percent">27%</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill" data-width="27" style="--bar-width:27%"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================
+       SECTION 3: THE FLEET (2,100m)
+       ============================ -->
+  <section class="panel panel--fleet" data-section="2" aria-label="The Fleet">
+    <div class="fleet-content">
+      <div class="fleet-eyebrow" id="fleetEyebrow">autonomous submersible unit // mk-IV</div>
+
+      <div class="blueprint" id="blueprint">
+        <div class="blueprint-corner blueprint-corner--tl"></div>
+        <div class="blueprint-corner blueprint-corner--tr"></div>
+        <div class="blueprint-corner blueprint-corner--bl"></div>
+        <div class="blueprint-corner blueprint-corner--br"></div>
+        <div class="blueprint-vline2"></div>
+
+        <div class="hull-body"></div>
+        <div class="hull-nose"></div>
+
+        <div class="thruster thruster--top-l"></div>
+        <div class="thruster thruster--top-r"></div>
+        <div class="thruster thruster--bot-l"></div>
+        <div class="thruster thruster--bot-r"></div>
+        <div class="thruster thruster--mid-l"></div>
+        <div class="thruster thruster--mid-r"></div>
+
+        <div class="bp-label bp-label--hull" id="bpHull">
+          <span>Titanium Hull</span>
+          <span class="bp-label-line"></span>
+        </div>
+        <div class="bp-label bp-label--sonar" id="bpSonar">
+          <span>Sonar Array</span>
+          <span class="bp-label-line"></span>
+        </div>
+        <div class="bp-label bp-label--arm" id="bpArm">
+          <span>Collection Arm</span>
+          <span class="bp-label-line"></span>
+        </div>
+        <div class="bp-label bp-label--processor" id="bpProcessor">
+          <span>Nodule Processor</span>
+        </div>
+        <div class="bp-label bp-label--ballast" id="bpBallast">
+          <span>Ballast System</span>
+          <span class="bp-label-line"></span>
+        </div>
+      </div>
+
+      <div class="fleet-specs" id="fleetSpecs">
+        <span>4,200m max depth</span>
+        <span class="fleet-specs-sep">//</span>
+        <span>72hr endurance</span>
+        <span class="fleet-specs-sep">//</span>
+        <span>electric propulsion</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================
+       SECTION 4: THE HARVEST (4,200m)
+       ============================ -->
+  <section class="panel panel--harvest" data-section="3" aria-label="The Harvest">
+    <div class="harvest-content">
+      <div class="harvest-eyebrow" id="harvestEyebrow">polymetallic nodule composition</div>
+      <div class="mineral-row">
+        <div class="mineral-card" data-mineral-card>
+          <span class="mineral-symbol">Co</span>
+          <span class="mineral-name">Cobalt</span>
+          <span class="mineral-use">ev battery cathodes<br>superalloys</span>
+          <span class="mineral-yield">annual yield: 240t</span>
+        </div>
+        <div class="mineral-card" data-mineral-card>
+          <span class="mineral-symbol">Mn</span>
+          <span class="mineral-name">Manganese</span>
+          <span class="mineral-use">steel production<br>battery electrolyte</span>
+          <span class="mineral-yield">annual yield: 1,850t</span>
+        </div>
+        <div class="mineral-card" data-mineral-card>
+          <span class="mineral-symbol">Ni</span>
+          <span class="mineral-name">Nickel</span>
+          <span class="mineral-use">stainless steel<br>li-ion batteries</span>
+          <span class="mineral-yield">annual yield: 620t</span>
+        </div>
+        <div class="mineral-card" data-mineral-card>
+          <span class="mineral-symbol">Cu</span>
+          <span class="mineral-name">Copper</span>
+          <span class="mineral-use">wiring &amp; motors<br>grid infrastructure</span>
+          <span class="mineral-yield">annual yield: 480t</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================
+       SECTION 5: CONTACT
+       ============================ -->
+  <section class="panel panel--contact" data-section="4" aria-label="Contact">
+    <div class="contact-content">
+      <a href="mailto:partner@abyssal.com" class="contact-email">partner@abyssal.com</a>
+      <p class="contact-detail">accepting fleet deployment partners // Series B</p>
+      <a href="#" class="contact-link">View fleet telemetry &rarr;</a>
+    </div>
+  </section>
+
+  <!-- ============================
+       PERSISTENT BOTTOM DATA BAR
+       ============================ -->
+  <div class="data-bar" role="status" aria-live="polite" aria-label="Mission telemetry">
+    <div class="data-bar-item">
+      <span class="data-bar-key">Depth</span>
+      <span class="data-bar-value" id="dataDepth">0m</span>
+    </div>
+    <div class="data-bar-item">
+      <span class="data-bar-key">Pressure</span>
+      <span class="data-bar-value" id="dataPressure">1 atm</span>
+    </div>
+    <div class="data-bar-item">
+      <span class="data-bar-key">Temp</span>
+      <span class="data-bar-value" id="dataTemp">15.0°C</span>
+    </div>
+    <div class="data-bar-item">
+      <span class="data-bar-key">Status</span>
+      <span class="data-bar-value" id="dataStatus">SURFACE</span>
+    </div>
+    <div class="live-dot-container">
+      <span class="live-dot"></span>
+      <span class="live-label">Live</span>
+    </div>
+  </div>
+
+  <!-- GSAP + ScrollTrigger -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+  <script>
+    gsap.registerPlugin(ScrollTrigger);
+
+    // ============================================
+    // DATA CONFIG PER SECTION
+    // ============================================
+    const sectionData = [
+      { depth: 0,    pressure: 1,   temp: 15.0,  status: 'SURFACE' },
+      { depth: 550,  pressure: 55,  temp: 8.0,   status: 'TRANSIT' },
+      { depth: 2100, pressure: 210, temp: 2.0,   status: 'DESCENT' },
+      { depth: 4200, pressure: 420, temp: 1.5,   status: 'HARVEST' },
+      { depth: 0,    pressure: 1,   temp: 15.0,  status: 'SURFACE' }
+    ];
+
+    const panels = gsap.utils.toArray('.panel');
+    const numPanels = panels.length;
+    let currentSection = 0;
+
+    // ============================================
+    // NUMBER ANIMATION UTILITY
+    // ============================================
+    function animateNumber(el, endVal, suffix, duration = 0.6, decimals = 0) {
+      const obj = { val: parseFloat(el.dataset.currentVal) || 0 };
+      el.dataset.currentVal = endVal;
+      gsap.to(obj, {
+        val: endVal,
+        duration: duration,
+        ease: 'power2.out',
+        onUpdate: () => {
+          if (decimals > 0) {
+            el.textContent = obj.val.toFixed(decimals) + suffix;
+          } else {
+            el.textContent = Math.round(obj.val).toLocaleString() + suffix;
+          }
+        }
+      });
+    }
+
+    // ============================================
+    // UPDATE DATA BAR
+    // ============================================
+    const dataDepthEl = document.getElementById('dataDepth');
+    const dataPressureEl = document.getElementById('dataPressure');
+    const dataTempEl = document.getElementById('dataTemp');
+    const dataStatusEl = document.getElementById('dataStatus');
+
+    function updateDataBar(index) {
+      if (index === currentSection) return;
+      currentSection = index;
+      const data = sectionData[index];
+
+      animateNumber(dataDepthEl, data.depth, 'm', 0.8);
+      animateNumber(dataPressureEl, data.pressure, ' atm', 0.8);
+      animateNumber(dataTempEl, data.temp, '\u00B0C', 0.8, 1);
+
+      // Status text change (no number tween — direct swap after brief flicker)
+      gsap.to(dataStatusEl, {
+        opacity: 0,
+        duration: 0.15,
+        onComplete: () => {
+          dataStatusEl.textContent = data.status;
+          gsap.to(dataStatusEl, { opacity: 1, duration: 0.15 });
+        }
+      });
+
+      // Update depth gauge
+      updateGauge(index);
+    }
+
+    // ============================================
+    // DEPTH GAUGE UPDATE
+    // ============================================
+    const gaugeIndicator = document.getElementById('gaugeIndicator');
+    const gaugeMarks = document.querySelectorAll('.depth-gauge-mark');
+
+    function updateGauge(index) {
+      const fraction = index / (numPanels - 1);
+      const trackHeight = document.querySelector('.depth-gauge-track');
+      if (!trackHeight) return;
+      const totalH = trackHeight.getBoundingClientRect().height;
+      const pos = fraction * (totalH - 20);
+      gsap.to(gaugeIndicator, { top: pos, duration: 0.5, ease: 'power2.out' });
+
+      gaugeMarks.forEach((mark, i) => {
+        const label = mark.querySelector('.depth-gauge-label');
+        const tick = mark.querySelector('.depth-gauge-tick');
+        if (i === index) {
+          label.classList.add('active');
+          tick.classList.add('active');
+        } else {
+          label.classList.remove('active');
+          tick.classList.remove('active');
+        }
+      });
+    }
+
+    // ============================================
+    // SCROLL SNAP WITH GSAP ScrollTrigger
+    // ============================================
+    ScrollTrigger.create({
+      snap: {
+        snapTo: 1 / (numPanels - 1),
+        duration: { min: 0.3, max: 0.8 },
+        ease: 'power2.inOut'
+      }
+    });
+
+    // Detect which section is active
+    panels.forEach((panel, i) => {
+      ScrollTrigger.create({
+        trigger: panel,
+        start: 'top center',
+        end: 'bottom center',
+        onEnter: () => updateDataBar(i),
+        onEnterBack: () => updateDataBar(i)
+      });
+    });
+
+    // ============================================
+    // SECTION 1: TITLE PARALLAX
+    // ============================================
+    const heroTitle = document.getElementById('heroTitle');
+    gsap.to(heroTitle, {
+      scale: 0.85,
+      opacity: 0,
+      scrollTrigger: {
+        trigger: '.panel--surface',
+        start: 'top top',
+        end: 'bottom top',
+        scrub: true
+      }
+    });
+
+    // Fade scroll hint
+    gsap.to('.scroll-hint', {
+      opacity: 0,
+      scrollTrigger: {
+        trigger: '.panel--surface',
+        start: '20% top',
+        end: '40% top',
+        scrub: true
+      }
+    });
+
+    // ============================================
+    // SECTION REVEAL — Use IntersectionObserver as
+    // the primary trigger (reliable with snap scroll),
+    // GSAP only for the animation itself.
+    // ============================================
+
+    function revealProblem() {
+      gsap.to('#problemStat', { opacity: 1, y: 0, duration: 0.8, ease: 'power3.out' });
+      gsap.to('#problemLabel', { opacity: 1, y: 0, duration: 0.6, ease: 'power3.out', delay: 0.2 });
+      const barRows = document.querySelectorAll('[data-bar]');
+      barRows.forEach((row, i) => {
+        gsap.to(row, {
+          opacity: 1, x: 0, duration: 0.5, ease: 'power3.out', delay: 0.3 + i * 0.1,
+          onComplete: () => {
+            const fill = row.querySelector('.bar-fill');
+            if (fill) fill.style.width = fill.dataset.width + '%';
+          }
+        });
+      });
+    }
+
+    function revealFleet() {
+      gsap.to('#fleetEyebrow', { opacity: 1, y: 0, duration: 0.5, ease: 'power3.out' });
+      gsap.to('.blueprint', { opacity: 1, scale: 1, duration: 0.8, ease: 'power3.out', delay: 0.15 });
+      const bpLabels = ['#bpHull', '#bpSonar', '#bpArm', '#bpProcessor', '#bpBallast'];
+      bpLabels.forEach((sel, i) => {
+        const el = document.querySelector(sel);
+        gsap.to(el, { opacity: 1, duration: 0.4, ease: 'power3.out', delay: 0.5 + i * 0.12,
+          onComplete: () => { el.classList.add('active'); }
+        });
+      });
+      gsap.to('#fleetSpecs', { opacity: 1, y: 0, duration: 0.5, ease: 'power3.out', delay: 0.8 });
+    }
+
+    function revealHarvest() {
+      gsap.to('#harvestEyebrow', { opacity: 1, y: 0, duration: 0.5, ease: 'power3.out' });
+      const mineralCards = document.querySelectorAll('[data-mineral-card]');
+      mineralCards.forEach((card, i) => {
+        gsap.to(card, { opacity: 1, y: 0, duration: 0.7, ease: 'power3.out', delay: 0.2 + i * 0.15 });
+      });
+    }
+
+    // Set initial hidden states via GSAP (not CSS — so no-JS = fully visible)
+    gsap.set('#problemStat', { opacity: 0, y: 20 });
+    gsap.set('#problemLabel', { opacity: 0, y: 10 });
+    document.querySelectorAll('[data-bar]').forEach(row => gsap.set(row, { opacity: 0, x: -15 }));
+    gsap.set('#fleetEyebrow', { opacity: 0, y: 10 });
+    gsap.set('.blueprint', { opacity: 0, scale: 0.95 });
+    gsap.set('#fleetSpecs', { opacity: 0, y: 10 });
+    ['#bpHull', '#bpSonar', '#bpArm', '#bpProcessor', '#bpBallast'].forEach(sel => gsap.set(sel, { opacity: 0 }));
+    gsap.set('#harvestEyebrow', { opacity: 0, y: 10 });
+    document.querySelectorAll('[data-mineral-card]').forEach(card => gsap.set(card, { opacity: 0, y: 30 }));
+
+    // Use IntersectionObserver (works reliably with snap scroll)
+    const revealMap = {
+      'panel--problem': { fn: revealProblem, fired: false },
+      'panel--fleet': { fn: revealFleet, fired: false },
+      'panel--harvest': { fn: revealHarvest, fired: false }
+    };
+
+    const sectionObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          for (const [cls, obj] of Object.entries(revealMap)) {
+            if (entry.target.classList.contains(cls) && !obj.fired) {
+              obj.fired = true;
+              obj.fn();
+            }
+          }
+        }
+      });
+    }, { threshold: 0.3 });
+
+    document.querySelectorAll('.panel--problem, .panel--fleet, .panel--harvest').forEach(el => {
+      sectionObserver.observe(el);
+    });
+
+    // Bar fills start at 0 (GSAP will animate them)
+    document.querySelectorAll('.bar-fill').forEach(fill => {
+      fill.style.width = '0%';
+    });
+
+    dataDepthEl.dataset.currentVal = '0';
+    dataPressureEl.dataset.currentVal = '1';
+    dataTempEl.dataset.currentVal = '15';
+    updateGauge(0);
+
+    // Failsafe: if sections haven't been revealed after 3s, show everything
+    setTimeout(() => {
+      for (const [cls, obj] of Object.entries(revealMap)) {
+        if (!obj.fired) {
+          obj.fired = true;
+          obj.fn();
+        }
+      }
+    }, 3000);
+  </script>
+
+</body>
+</html>
